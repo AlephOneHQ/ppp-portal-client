@@ -15,6 +15,7 @@ import { paymentAPI } from "@/lib/api/payments"
 import { proposalAPI } from "@/lib/api/proposals"
 import type { PagaWidgetParams } from "@/types/payment"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { AdminPreProposalPanel, DeveloperPreProposalPanel, proposalStageLabel } from "@/components/eoi/pre-proposal"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,6 +37,8 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
   const [isInitiatingPayment, setIsInitiatingPayment] = useState(false)
   const [paymentError, setPaymentError] = useState<string | null>(null)
   const [hasProposal, setHasProposal] = useState(false)
+  // The developer's latest proposal for this EOI (a draft is created when they first open the proposal page)
+  const [proposalInfo, setProposalInfo] = useState<{ id: string; status: string } | null>(null)
   const [isCheckingProposal, setIsCheckingProposal] = useState(false)
   const [showApproveDialog, setShowApproveDialog] = useState(false)
   const [showRejectDialog, setShowRejectDialog] = useState(false)
@@ -83,13 +86,11 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
       // Call your API to check if proposal exists for this EOI
       const proposalResult = await proposalAPI.getByEOI(id)
 
-      // More explicit type checking to ensure we get a boolean
-      const proposalExists = Boolean(
-        proposalResult.success &&
-        proposalResult.data &&
-        proposalResult.data.results &&
-        proposalResult.data.results.length > 0,
-      )
+      const results = (proposalResult.success && proposalResult.data?.results) || []
+      const latest = results[0] as { id: string; status: string } | undefined
+      setProposalInfo(latest ? { id: String(latest.id).replace("#", ""), status: latest.status } : null)
+      // A saved draft (or a returned/withdrawn proposal) is still being worked on, not "submitted".
+      const proposalExists = Boolean(latest && !["draft", "rejected", "withdrawn"].includes(latest.status))
 
       setHasProposal(proposalExists)
     } catch (error) {
@@ -307,8 +308,9 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
           <AlertDialogHeader>
             <AlertDialogTitle>Accept EOI</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to accept this Expression of Interest? This action will allow the partner to
-              proceed with submitting their proposal.
+              Are you sure you want to accept this Expression of Interest? The partner will be told that an OYNTCDA
+              officer will contact them about the Pre-Proposal Documents. Their proposal page opens once you confirm
+              those documents have been agreed.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -422,7 +424,7 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
                     variant="outline"
                     className={`text-xs whitespace-nowrap px-3 py-1 rounded-md ${getStatusColor(eoi.status)}`}
                   >
-                    {formatStatus(eoi.status)}
+                    {proposalStageLabel(eoi) ?? formatStatus(eoi.status)}
                   </Badge>
                 </div>
               </>
@@ -467,26 +469,6 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
                   </Button>
                 </div>
               )}
-              {eoi.status === "approved" && (
-                <div className="w-full">
-                  <Button
-                    className="w-full bg-[#C13C3D] capitalize hover:bg-[#A02F30] text-white px-8"
-                    onClick={() => router.push(`/eoi/${id}/submit-proposal`)}
-                    disabled={hasProposal || isCheckingProposal}
-                  >
-                    {isCheckingProposal ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                        Checking...
-                      </>
-                    ) : hasProposal ? (
-                      "Proposal Already Submitted"
-                    ) : (
-                      "Proceed to submit proposal"
-                    )}
-                  </Button>
-                </div>
-              )}
               {(eoi.status === "rejected" || eoi.status === "withdrawn") && (
                 <div className="w-full">
                   <Button
@@ -513,6 +495,19 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
             </div>
           )}
         </div>
+
+        {/* Post-approval: Pre-Proposal Documents and the proposal stage */}
+        {eoi.status === "approved" && eoi.pre_proposal && (
+          userRole === "partner" ? (
+            <DeveloperPreProposalPanel
+              eoi={eoi}
+              proposal={proposalInfo}
+              isCheckingProposal={isCheckingProposal}
+            />
+          ) : userRole === "admin" ? (
+            <AdminPreProposalPanel eoi={eoi} onUpdated={setEoi} />
+          ) : null
+        )}
 
         {/* Company Profile */}
         {eoi.company_bio && (

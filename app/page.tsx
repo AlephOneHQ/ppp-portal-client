@@ -45,7 +45,7 @@ export default function Home() {
             <div className="mb-8">
               <div className="inline-flex items-center px-4 py-2 rounded-full bg-[#C13C3D]/10 border border-[#C13C3D]/20 text-[#C13C3D] text-sm mb-6">
                 <Shield className="w-4 h-4 mr-2" />
-                OYNTCDA PPP Portal
+                OYNTCDA Partnership Portal
               </div>
 
               <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
@@ -240,7 +240,7 @@ export default function Home() {
           {/* Bottom Bar */}
           <div className="border-t border-[#FFE0AF] mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
             <div className="text-[#383F1E] text-sm">
-              © {new Date().getFullYear()} PPP Portal. All rights reserved.
+              © {new Date().getFullYear()} OYNTCDA Partnership Portal. All rights reserved.
             </div>
             <div className="flex space-x-6 mt-4 md:mt-0">
               <Link href="/privacy" className="text-[#383F1E] hover:text-[#C13C3D] transition-colors text-sm">

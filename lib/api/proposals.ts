@@ -253,7 +253,8 @@ export const proposalAPI = {
 async getByEOI(eoiId: string): Promise<ProposalsListResponse> {
   try {
     const response = await api.get<{ results: Proposal[]; count: number }>(
-      `/projects/proposals/`
+      `/projects/proposals/`,
+      { params: { limit: 50 } }
     )
     
     if (response.data && response.data.results) {

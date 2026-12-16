@@ -29,6 +29,7 @@ import { eoiAPI, type EOI, type EOIFilters } from "@/lib/api/projects"
 import { toast } from "sonner"
 import { getCurrentUser } from "@/lib/user"
 import { getStatusColor } from "@/lib/utils/statuses"
+import { proposalStageLabel } from "@/components/eoi/pre-proposal"
 import { proposalAPI } from "@/lib/api/proposals"
 import EmptyState from "@/components/empty-states/empty-project"
 
@@ -821,7 +822,7 @@ for any open project to get started.` }
                           variant="outline"
                           className={`text-xs whitespace-nowrap px-3 py-2 rounded-md ${getStatusColor(eoi.status)}`}
                         >
-                          {formatStatus(eoi.status)}
+                          {proposalStageLabel(eoi) ?? formatStatus(eoi.status)}
                         </Badge>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>

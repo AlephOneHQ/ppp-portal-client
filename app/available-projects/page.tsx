@@ -247,7 +247,7 @@ export default function AvailableProjectsPage() {
                     </div>
 
                     <div className="border-t mt-8 pt-6 text-sm text-center">
-                        © {new Date().getFullYear()} PPP Portal. All rights reserved.
+                        © {new Date().getFullYear()} OYNTCDA Partnership Portal. All rights reserved.
                     </div>
                 </div>
             </footer>

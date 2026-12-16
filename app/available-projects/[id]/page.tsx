@@ -695,7 +695,7 @@ export default function ProjectDetailPage({
           {/* Bottom Bar */}
           <div className="border-t border-[#FFE0AF] mt-6 md:mt-8 pt-6 md:pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="text-[#383F1E] text-xs md:text-sm order-2 md:order-1">
-              © {new Date().getFullYear()} PPP Portal. All rights reserved.
+              © {new Date().getFullYear()} OYNTCDA Partnership Portal. All rights reserved.
             </div>
             <div className="flex flex-wrap justify-center gap-4 md:gap-6 order-1 md:order-2">
               <Link href="/privacy" className="text-[#383F1E] hover:text-[#C13C3D] transition-colors text-xs md:text-sm">

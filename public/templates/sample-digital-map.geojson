@@ -1,0 +1,255 @@
+{
+ "type": "FeatureCollection",
+ "name": "sample-scheme",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::26331"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "block_number": "A",
+    "plot_number": "1",
+    "land_use": "residential"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       605700.0,
+       824100.0
+      ],
+      [
+       605730.0,
+       824100.0
+      ],
+      [
+       605730.0,
+       824120.0
+      ],
+      [
+       605700.0,
+       824120.0
+      ],
+      [
+       605700.0,
+       824100.0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "block_number": "A",
+    "plot_number": "2",
+    "land_use": "residential"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       605730.0,
+       824100.0
+      ],
+      [
+       605760.0,
+       824100.0
+      ],
+      [
+       605760.0,
+       824120.0
+      ],
+      [
+       605730.0,
+       824120.0
+      ],
+      [
+       605730.0,
+       824100.0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "block_number": "A",
+    "plot_number": "3",
+    "land_use": "commercial"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       605760.0,
+       824100.0
+      ],
+      [
+       605820.0,
+       824100.0
+      ],
+      [
+       605820.0,
+       824120.0
+      ],
+      [
+       605760.0,
+       824120.0
+      ],
+      [
+       605760.0,
+       824100.0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "block_number": "B",
+    "plot_number": "1",
+    "land_use": "institutional"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       605700.0,
+       824140.0
+      ],
+      [
+       605800.0,
+       824140.0
+      ],
+      [
+       605800.0,
+       824190.0
+      ],
+      [
+       605700.0,
+       824190.0
+      ],
+      [
+       605700.0,
+       824140.0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "block_number": "B",
+    "plot_number": "2",
+    "land_use": "recreational"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       605800.0,
+       824140.0
+      ],
+      [
+       605850.0,
+       824140.0
+      ],
+      [
+       605850.0,
+       824190.0
+      ],
+      [
+       605800.0,
+       824190.0
+      ],
+      [
+       605800.0,
+       824140.0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "land_use": "road",
+    "name": "Sample Close (20 m road, no plot number needed)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       605690.0,
+       824120.0
+      ],
+      [
+       605860.0,
+       824120.0
+      ],
+      [
+       605860.0,
+       824140.0
+      ],
+      [
+       605690.0,
+       824140.0
+      ],
+      [
+       605690.0,
+       824120.0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "land_use": "precinct_boundary",
+    "name": "Precinct boundary"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       605690.0,
+       824090.0
+      ],
+      [
+       605860.0,
+       824090.0
+      ],
+      [
+       605860.0,
+       824200.0
+      ],
+      [
+       605690.0,
+       824200.0
+      ],
+      [
+       605690.0,
+       824090.0
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

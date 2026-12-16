@@ -38,6 +38,7 @@ export interface EOI {
     eoi_start_date: string
     eoi_end_date: string
     submission_fee: string
+    status?: string
   }
   project_title: string
   partner_name?: string
@@ -58,8 +59,25 @@ export interface EOI {
   miscellaneous?: string
   status: "draft" | "submitted" | "withdrawn" | "approved" | "rejected" | "processing"
   payment_status: "pending" | "paid" | "failed" | "refunded" | "unpaid" | "processing" | "unknown"
+  /** Set once the EOI is approved */
+  approved_at?: string | null
+  /** After approval: documents agreed offline first, then the proposal page opens */
+  proposal_stage?: EOIProposalStage | null
+  pre_proposal?: EOIPreProposal | null
+  authorised_representative?: string | null
   created_at: string
   updated_at: string
+}
+
+export type EOIProposalStage = "pre_proposal_pending" | "proposal_open"
+
+export interface EOIPreProposal {
+  status: "offline_with_developer" | "agreed"
+  confirmed_at: string | null
+  confirmed_by: string | null
+  documents: { name: string; handled: string }[]
+  officer_phone: string | null
+  sample_proposal_url: string | null
 }
 
 export interface EOISubmissionData {
@@ -471,6 +489,25 @@ export const eoiAPI = {
       return {
         success: false,
         message: message || "Failed to resubmit EOI",
+        errors,
+      }
+    }
+  },
+
+  // Admin: confirm the Pre-Proposal Documents were agreed offline (opens the proposal stage)
+  confirmPreProposal: async (eoiId: string): Promise<ApiResponse<EOI>> => {
+    try {
+      const response = await api.post(`/projects/eois/${eoiId}/pre-proposal/confirm/`)
+      return {
+        success: true,
+        data: response.data,
+        message: "Pre-Proposal Documents confirmed",
+      }
+    } catch (error: unknown) {
+      const { message, errors } = handleProjectError(error)
+      return {
+        success: false,
+        message: message || "Failed to confirm Pre-Proposal Documents",
         errors,
       }
     }

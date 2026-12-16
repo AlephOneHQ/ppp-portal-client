@@ -48,6 +48,26 @@ interface ApiErrorResponse {
     };
 }
 
+// Human-readable labels for API field names, used in the error pop-up
+const FIELD_LABELS: Record<string, string> = {
+    email: "Email",
+    business_name: "Business name",
+    country_of_incorporation: "Country of incorporation",
+    cac_number: "CAC number",
+    business_type: "Business type",
+    business_address: "Business address",
+    contact_person_name: "Contact person name",
+    phone_number: "Phone number",
+}
+
+// Turn { field: ["msg"] } into lines like "CAC number: msg"
+const describeFieldErrors = (errors: FieldErrors): string[] =>
+    Object.entries(errors).flatMap(([field, messages]) =>
+        messages.map((msg) =>
+            field === "non_field_errors" ? msg : `${FIELD_LABELS[field] ?? field.replace(/_/g, " ")}: ${msg}`
+        )
+    )
+
 export function PartnerRegisterForm({ className, ...props }: React.ComponentProps<typeof Card>) {
     const router = useRouter()
     const [isLoading, setIsLoading] = useState(false)
@@ -142,8 +162,20 @@ export function PartnerRegisterForm({ className, ...props }: React.ComponentProp
                 // Redirect to authenticator setup page
                 router.push("/partner/otp-verification")
             } else {
-                toast.error(result.message)
-                setGeneralError(result.message ?? "")
+                const errors = result.fieldErrors ?? {}
+                const lines = describeFieldErrors(errors)
+                setFieldErrors(errors)
+
+                if (lines.length > 0) {
+                    toast.error("Please fix the following:", {
+                        description: lines.join("\n"),
+                        descriptionClassName: "whitespace-pre-line",
+                    })
+                    setGeneralError(lines.join("\n"))
+                } else {
+                    toast.error(result.message || "Registration failed")
+                    setGeneralError(result.message ?? "Registration failed")
+                }
             }
         } catch (error: unknown) {
             console.error("Registration error:", error)
@@ -189,7 +221,7 @@ export function PartnerRegisterForm({ className, ...props }: React.ComponentProp
                 <CardContent>
                     <form className="py-4 text-[#444444]" onSubmit={handleSubmit}>
                         {generalError && (
-                            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm mb-6">
+                            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm mb-6 whitespace-pre-line">
                                 {generalError}
                             </div>
                         )}

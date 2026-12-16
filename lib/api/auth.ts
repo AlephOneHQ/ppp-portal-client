@@ -49,6 +49,25 @@ const handleApiError = (error: unknown): { message: string; errors?: Record<stri
   return { message: "An unexpected error occurred" }
 }
 
+// Pull per-field validation errors out of an API error response, normalised to
+// string arrays. Includes non_field_errors (e.g. "Please wait..." messages).
+const extractFieldErrors = (error: unknown): Record<string, string[]> => {
+  if (!(error instanceof AxiosError)) return {}
+  const extra = (error.response?.data as { extra?: { fields?: unknown; non_field_errors?: unknown } })?.extra
+  const result: Record<string, string[]> = {}
+  const add = (key: string, value: unknown) => {
+    const list = (Array.isArray(value) ? value : [value])
+      .filter((v) => v !== null && v !== undefined && v !== "")
+      .map((v) => String(v))
+    if (list.length) result[key] = list
+  }
+  if (extra?.fields && typeof extra.fields === "object") {
+    Object.entries(extra.fields as Record<string, unknown>).forEach(([k, v]) => add(k, v))
+  }
+  if (extra?.non_field_errors) add("non_field_errors", extra.non_field_errors)
+  return result
+}
+
 export const authAPI = {
   // Admin login (password step; then authenticator-app code)
   adminLogin: async (email: string, password: string): Promise<LoginResponse> => {
@@ -308,7 +327,6 @@ export const authAPI = {
   // Partner signup
   partnerSignup: async (userData: PartnerSignupData): Promise<LoginResponse> => {
     try {
-      console.log("Registering user with data:", userData)
       const response = await api.post("/auth/partner/signup/", userData)
 
       return {
@@ -324,6 +342,7 @@ export const authAPI = {
       return {
         success: false,
         message: message || "Registration failed",
+        fieldErrors: extractFieldErrors(error),
       }
     }
   },

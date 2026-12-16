@@ -1,6 +1,7 @@
 export interface ContractData {
   id: string
   title: string
+  document_kind?: "standard" | "pda"
   reference_number?: string
   project_title?: string
   partner_name?: string

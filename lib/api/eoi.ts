@@ -36,6 +36,8 @@ export interface EOI {
   status: "draft" | "submitted" | "under_review" | "approved" | "rejected" | "withdrawn"
   payment_status: "unpaid" | "processing" | "paid" | "pending"
   submitted_at?: string
+  /** After approval: "pre_proposal_pending" until OYNTCDA confirms, then "proposal_open" */
+  proposal_stage?: "pre_proposal_pending" | "proposal_open" | null
   created_at: string
   updated_at: string
 }

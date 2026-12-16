@@ -16,6 +16,8 @@ export interface ContractMilestone {
 export interface Contract {
   id: string
   title: string
+  /** "pda": generated from the Project Development Agreement Word template */
+  document_kind?: "standard" | "pda"
   commences_on: string
   ends_on: string
   scope_of_service: string

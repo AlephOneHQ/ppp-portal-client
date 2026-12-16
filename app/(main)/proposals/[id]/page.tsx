@@ -23,6 +23,8 @@ import { proposalAPI, type ProposalDetail } from "@/lib/api/proposals"
 import { contractsAPI, type Contract } from "@/lib/api/contracts"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
+import { proposalPackageAPI, proposalStatusLabel, type ProposalPackage } from "@/lib/api/proposal-package"
+import { ProposalPackageReview } from "@/components/proposal/package-review"
 
 export default function EOIDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -33,6 +35,8 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
 
   const [loading, setLoading] = useState(true)
   const [proposal, setProposal] = useState<ProposalDetail | null>(null)
+  // Four-part proposals (documents + Registry Scheme Pack); null for older proposals
+  const [pkg, setPkg] = useState<ProposalPackage | null>(null)
   const [contracts, setContracts] = useState<Contract[]>([])
   const [matchedContract, setMatchedContract] = useState<Contract | null>(null)
   const [contractsLoading, setContractsLoading] = useState(false)
@@ -54,7 +58,16 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
         // Fetch proposal
         const proposalResponse = await proposalAPI.getById(id)
         if (proposalResponse.success && proposalResponse.data) {
+          if (userRole === "partner" && proposalResponse.data.status === "draft" && proposalResponse.data.eoi?.id) {
+            // Drafts are edited on the proposal page, not viewed here.
+            router.replace(`/eoi/${proposalResponse.data.eoi.id}/submit-proposal`)
+            return
+          }
           setProposal(proposalResponse.data)
+          const packageResponse = await proposalPackageAPI.get(id)
+          if (packageResponse.success && packageResponse.data && packageResponse.data.documents.length > 0) {
+            setPkg(packageResponse.data)
+          }
         } else {
           throw new Error("Failed to fetch proposal")
         }
@@ -68,7 +81,7 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
     }
 
     fetchData()
-  }, [id, router])
+  }, [id, router, userRole])
 
   // Fetch contract by project_id — one call covers both cases
   useEffect(() => {
@@ -208,7 +221,7 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
       }
     } catch (error) {
       console.error("Error approving proposal:", error)
-      toast.error("Failed to approve proposal")
+      toast.error(error instanceof Error ? error.message : "Failed to approve proposal")
     } finally {
       setIsActioning(false)
     }
@@ -219,6 +232,15 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
   }
 
   const handleGenerateContract = () => {
+    // Four-part proposals get a Project Development Agreement generated from the Word template.
+    if (pkg) {
+      if (projectContractExists) {
+        setShowContractExistsDialog(true)
+        return
+      }
+      router.push(`/proposals/${id}/prepare-pda`)
+      return
+    }
     if (matchedContract || projectContractExists) {
       setShowContractExistsDialog(true)
       return
@@ -228,7 +250,8 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
 
   const handleViewContract = () => {
     if (matchedContract) {
-      router.push(`/proposals/${matchedContract.id}/view-contract`)
+      // PDA contracts are viewed and signed on the signing page (generated PDF + signatures).
+      router.push(pkg ? `/contracts/${matchedContract.id}/sign` : `/proposals/${matchedContract.id}/view-contract`)
     }
   }
 
@@ -284,9 +307,7 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
                 variant="outline"
                 className={`text-xs whitespace-nowrap px-3 py-2 rounded-md ${getStatusColor(proposal.status)}`}
               >
-                {proposal.status === "approved"
-                  ? "ACCEPTED"
-                  : proposal.status.replace("_", " ").toUpperCase()}
+                {proposalStatusLabel(proposal.status).toUpperCase()}
               </Badge>
             </div>
           </div>
@@ -317,13 +338,40 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
                     <span className="font-medium">{matchedContract.status.replace("_", " ").toUpperCase()}</span>
                   </p>
                 </div>
-                <Badge
-                  variant="outline"
-                  className={`text-xs whitespace-nowrap px-3 py-1 rounded-md ${getContractStatusColor(matchedContract.status)}`}
-                >
-                  {matchedContract.status.replace("_", " ").toUpperCase()}
-                </Badge>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge
+                    variant="outline"
+                    className={`text-xs whitespace-nowrap px-3 py-1 rounded-md ${getContractStatusColor(matchedContract.status)}`}
+                  >
+                    {matchedContract.status.replace("_", " ").toUpperCase()}
+                  </Badge>
+                  {userRole === "admin" && (
+                    <Button
+                      size="sm"
+                      className="bg-[#C13C3D] hover:bg-[#A02F30] text-white"
+                      onClick={() =>
+                        router.push(
+                          pkg
+                            ? matchedContract.status === "draft"
+                              ? `/proposals/${id}/prepare-pda`
+                              : `/contracts/${matchedContract.id}/sign`
+                            : matchedContract.status === "draft"
+                              ? `/proposals/${id}/generate-contract`
+                              : `/contracts/${matchedContract.id}`,
+                        )
+                      }
+                    >
+                      <FileText className="h-4 w-4 mr-2" />
+                      {matchedContract.status === "draft" ? (pkg ? "Continue PDA" : "Continue contract") : pkg ? "Open PDA" : "View contract"}
+                    </Button>
+                  )}
+                </div>
               </div>
+              {userRole === "admin" && pkg && matchedContract.status === "draft" && (
+                <p className="mt-2 text-xs text-blue-700">
+                  The PDA has been generated but not sent yet. Continue to review it, generate it again or send it for signing.
+                </p>
+              )}
             </div>
           ) : (
             (proposal.status === "submitted" || proposal.status === "under_review" || proposal.status === "approved") && !projectContractExists && (
@@ -360,7 +408,7 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
                       size="sm"
                     >
                       <FileText className="h-4 w-4 mr-2" />
-                      Generate Contract
+                      {pkg ? "Prepare PDA" : "Generate Contract"}
                     </Button>
                   )}
                 </div>
@@ -427,6 +475,10 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
           )}
         </div>
 
+        {pkg ? (
+          <ProposalPackageReview pkg={pkg} isAdmin={userRole === "admin"} onChange={setPkg} />
+        ) : (
+          <>
         {/* Summary */}
         <section>
           <h2 className="text-lg font-semibold mb-4">Summary</h2>
@@ -469,6 +521,8 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
             </div>
           </section>
         )}
+          </>
+        )}
 
         {userRole === "admin" && proposal.status === "submitted" && (
           <div className="flex flex-col gap-3 pt-4">
@@ -493,8 +547,14 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
               <Button
                 className="bg-[#C13C3D] hover:bg-[#A02F30] text-white disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={() => setShowApproveDialog(true)}
-                disabled={isActioning || projectContractExists}
-                title={projectContractExists ? "A contract already exists for this project" : undefined}
+                disabled={isActioning || projectContractExists || (!!pkg && !pkg.scheme_pack.accepted_at)}
+                title={
+                  projectContractExists
+                    ? "A contract already exists for this project"
+                    : pkg && !pkg.scheme_pack.accepted_at
+                      ? "Accept the Registry Scheme Pack first"
+                      : undefined
+                }
               >
                 {isActioning ? (
                   <>

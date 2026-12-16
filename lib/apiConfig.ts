@@ -25,6 +25,8 @@ export interface LoginResponse {
   mfa_setup_required?: boolean;
   totp_secret?: string;
   otpauth_uri?: string;
+  // Per-field validation errors from the API (e.g. { cac_number: ["..."] })
+  fieldErrors?: Record<string, string[]>;
 }
 
 export interface VerifyOTPResponse {

@@ -258,8 +258,9 @@ export default function ContractsPage() {
                       onClick={() => {
                         if (userRole === "admin") {
                           if (rawStatus === "draft" && contract.proposal_id) {
-                            // Draft contracts: redirect to generate-contract page to finish editing
-                            router.push(`/proposals/${contract.proposal_id}/generate-contract`)
+                            // Draft contracts: finish editing (PDA contracts use the Prepare PDA form)
+                            const isPda = "document_kind" in contract && contract.document_kind === "pda"
+                            router.push(`/proposals/${contract.proposal_id}/${isPda ? "prepare-pda" : "generate-contract"}`)
                           } else {
                             // All other statuses: view contract details
                             router.push(`/contracts/${contract.id}`)

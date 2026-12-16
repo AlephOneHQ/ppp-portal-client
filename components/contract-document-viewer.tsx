@@ -12,6 +12,7 @@ import { generateContractPDF, type PdfContractData, type DigitalSignature } from
 import { digitalSignaturesAPI } from "@/lib/api/digital-signatures"
 import { toast } from "sonner"
 import { ContractData } from "@/types/contract"
+import { PdaDocument } from "@/components/pda-document"
 import {
   Alert,
   AlertDescription,
@@ -81,7 +82,13 @@ export function ContractDocumentViewer({
     setIsFullscreen(!isFullscreen)
   }
 
+  const isPda = contract.document_kind === "pda"
+
   const handleDownloadPDF = async () => {
+    if (isPda) {
+      onDownloadPdf?.()
+      return
+    }
     try {
       setIsGeneratingPDF(true)
       toast.info("Opening print dialog...")
@@ -352,6 +359,9 @@ export function ContractDocumentViewer({
 
       {/* Contract Content with Signatures */}
       <div className="flex-1 overflow-auto bg-gray-50">
+        {isPda ? (
+          <PdaDocument contractId={contract.id} signatureRequests={signatureRequests} />
+        ) : (
         <ContractTemplate
           contract={{
             title: contract.title,
@@ -398,6 +408,7 @@ export function ContractDocumentViewer({
           watermarkLogoUrl={watermarkLogoUrl}
           showSignatures={true}
         />
+        )}
       </div>
 
       {/* Signature Modal */}

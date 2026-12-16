@@ -233,6 +233,12 @@ export default function Page() {
     return buttons
   }
 
+  // Partners continue a saved draft on the proposal page; everything else opens the details view.
+  const openHref = (proposal: Proposal) =>
+    userRole !== "admin" && proposal.status === "draft" && proposal.eoi?.id
+      ? `/eoi/${proposal.eoi.id}/submit-proposal`
+      : `/proposals/${proposal.id.replace("#", "")}`
+
   const formatStatus = (status: string): string => {
     // Proposal acceptance is displayed as "Accepted" (underlying value remains "approved")
     if (status === "approved") return "Accepted"
@@ -495,7 +501,7 @@ you'll be able to manage your proposals here.` }
                   <tr
                     key={proposal.id}
                     className="hover:bg-muted/50 transition-colors cursor-pointer"
-                    onClick={() => router.push(`/proposals/${proposal.id.replace("#", "")}`)}
+                    onClick={() => router.push(openHref(proposal))}
                   >
                     <td className="px-4 py-3 md:px-6 md:py-4 text-sm font-medium whitespace-nowrap">
                       {proposal.reference_id}
@@ -534,10 +540,10 @@ you'll be able to manage your proposals here.` }
                             <DropdownMenuItem
                               onClick={(e) => {
                                 e.stopPropagation()
-                                router.push(`/proposals/${proposal.id.replace("#", "")}`)
+                                router.push(openHref(proposal))
                               }}
                             >
-                              View Details
+                              {userRole !== "admin" && proposal.status === "draft" ? "Continue proposal" : "View Details"}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
