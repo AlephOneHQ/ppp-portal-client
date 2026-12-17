@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { Button } from "@/components/ui/button";
+import { SiteFooter } from "@/components/shared/site-footer";
 import Link from "next/link";
 import { ArrowRight, Building2, MapPin, Users, TrendingUp, Shield, Globe } from "lucide-react";
 
@@ -191,71 +192,7 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="relative bg-white/80 backdrop-blur-sm border-t border-[#FFE0AF]">
-        <div className="container mx-auto px-4 py-12">
-          <div className="grid md:grid-cols-4 gap-8">
-            {/* Brand */}
-            <div className="md:col-span-2">
-              <div className="flex items-center space-x-2 mb-4">
-                <Link href="/" className="border-r pr-4">
-                  <img src="/icons/oyntcda-logo.svg" className="h-16 w-16" alt="oyntcda logo" />
-                </Link>
-                <Link href="/" className="px-2">
-                  <img src="/icons/oyo-logo.png" className="h-12 w-12" alt="oyo state logo" />
-                </Link>
-              </div>
-              <p className="text-[#383F1E] max-w-md text-sm leading-relaxed">
-                A government-led initiative transforming urban landscapes through innovative public-private partnerships.
-                Building sustainable, smart cities for future generations.
-              </p>
-            </div>
-
-            {/* Quick Links */}
-            <div>
-              <h3 className="font-semibold mb-4 text-[#040404]">Quick Access</h3>
-              <div className="space-y-2">
-                <Link href="/partner/login" className="block text-[#383F1E] hover:text-[#C13C3D] transition-colors text-sm">
-                  Partner Portal
-                </Link>
-                <Link href="#projects" className="block text-[#383F1E] hover:text-[#C13C3D] transition-colors text-sm">
-                  Available Projects
-                </Link>
-                <Link href="#contact" className="block text-[#383F1E] hover:text-[#C13C3D] transition-colors text-sm">
-                  Contact Support
-                </Link>
-              </div>
-            </div>
-
-            {/* Contact */}
-            <div>
-              <h3 className="font-semibold mb-4 text-[#040404]">Contact Info</h3>
-              <div className="space-y-2 text-sm text-[#383F1E]">
-                <div>📍 Aba Akinjide Rd, Agodi GRA, Ibadan, Oyo State, Nigeria</div>
-                <div>📞 09114444144</div>
-                <div>✉️ enquiries@oyntcda.oy.gov.ng</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Bar */}
-          <div className="border-t border-[#FFE0AF] mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
-            <div className="text-[#383F1E] text-sm">
-              © {new Date().getFullYear()} OYNTCDA Partnership Portal. All rights reserved.
-            </div>
-            <div className="flex space-x-6 mt-4 md:mt-0">
-              <Link href="/privacy" className="text-[#383F1E] hover:text-[#C13C3D] transition-colors text-sm">
-                Privacy Policy
-              </Link>
-              <Link href="/terms" className="text-[#383F1E] hover:text-[#C13C3D] transition-colors text-sm">
-                Terms of Service
-              </Link>
-              <Link href="/accessibility" className="text-[#383F1E] hover:text-[#C13C3D] transition-colors text-sm">
-                Accessibility
-              </Link>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

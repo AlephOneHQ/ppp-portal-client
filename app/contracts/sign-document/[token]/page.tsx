@@ -606,7 +606,7 @@ export default function WitnessSigningPage({ params }: { params: Promise<{ token
         {/* Footer */}
         <div className="text-center text-sm text-muted-foreground">
           <p>
-            This is a secure signing request from the PPP Portal. If you have any questions or
+            This is a secure signing request from the OYNTCDA Partnership Portal. If you have any questions or
             concerns, please contact the sender.
           </p>
         </div>

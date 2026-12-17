@@ -2,16 +2,13 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Image from "next/image"
+import { SiteFooter } from "@/components/shared/site-footer";
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
-    ArrowRight,
-    Clock,
-    Landmark,
-    Wallet,
+  ArrowRight,
 } from "lucide-react"
 
 import type { ProjectFilters } from "@/types/projects"
@@ -170,24 +167,7 @@ export default function AvailableProjectsPage() {
                                                 </p>
                                             </div>
 
-                                            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                                                <div className="flex flex-wrap gap-3">
-                                                    <Badge className="bg-[#C13C3D]/10 text-[#C13C3D] flex items-center gap-1">
-                                                        <Wallet className="w-3 h-3" />
-                                                        {project.cost}
-                                                    </Badge>
-
-                                                    <Badge className="bg-[#C9481C]/10 text-[#C9481C] flex items-center gap-1">
-                                                        <Landmark className="w-3 h-3" />
-                                                        {project.ministry}
-                                                    </Badge>
-
-                                                    <Badge className="bg-[#383F1E]/10 text-[#383F1E] flex items-center gap-1">
-                                                        <Clock className="w-3 h-3" />
-                                                        {project.timeline}
-                                                    </Badge>
-                                                </div>
-
+                                            <div className="flex justify-end">
                                                 <Button
                                                     asChild
                                                     variant="ghost"
@@ -211,46 +191,7 @@ export default function AvailableProjectsPage() {
             </main>
 
             {/* ================= FOOTER ================= */}
-            <footer className="relative bg-white/80 backdrop-blur-sm border-t border-[#FFE0AF]">
-                <div className="container mx-auto px-4 py-12">
-                    <div className="grid md:grid-cols-4 gap-8">
-                        <div className="md:col-span-2">
-                            <div className="flex items-center space-x-2 mb-4">
-                                <Link href="/" className="border-r pr-4">
-                                    <img src="/icons/oyntcda-logo.svg" className="h-16 w-16" alt="oyntcda logo" />
-                                </Link>
-                                <Link href="/" className="px-2">
-                                    <img src="/icons/oyo-logo.png" className="h-12 w-12" alt="oyo state logo" />
-                                </Link>
-                            </div>
-                            <p className="text-[#383F1E] max-w-md text-sm leading-relaxed">
-                                A government-led initiative transforming urban landscapes
-                                through innovative public-private partnerships.
-                            </p>
-                        </div>
-
-                        <div>
-                            <h3 className="font-semibold mb-4">Quick Access</h3>
-                            <Link href="/partner/login" className="block text-sm hover:text-[#C13C3D]">
-                                Partner Portal
-                            </Link>
-                        </div>
-
-                        <div>
-                            <h3 className="font-semibold mb-4">Contact Info</h3>
-                            <div className="text-sm space-y-2">
-                                <div>📍 Agodi GRA, Ibadan</div>
-                                <div>📞 09114444144</div>
-                                <div>✉️ enquiries@oyntcda.oy.gov.ng</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="border-t mt-8 pt-6 text-sm text-center">
-                        © {new Date().getFullYear()} OYNTCDA Partnership Portal. All rights reserved.
-                    </div>
-                </div>
-            </footer>
+            <SiteFooter />
         </div>
     )
 }

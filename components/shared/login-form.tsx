@@ -57,10 +57,16 @@ export function LoginForm({
       }
 
       if (result.success) {
-        // Store user ID in session storage for authenticator-code verification
+        // Partners: email + password only, already logged in
+        if (isPartner && !result.mfa_required) {
+          toast.success("Login successful!");
+          router.push("/projects");
+          return;
+        }
+
+        // Admins: continue to the authenticator-code step
         sessionStorage.setItem("otp_user_id", result.user_id ?? "");
         sessionStorage.setItem("login_email", email);
-        // A fresh login is never the new-partner (email verification) flow
         sessionStorage.removeItem("is_new_partner");
 
         // First login: carry the QR-code data to the verification screen
@@ -77,12 +83,7 @@ export function LoginForm({
             ? "Password accepted. Set up your authenticator app."
             : "Password accepted. Enter your authenticator code."
         );
-
-        if (isPartner) {
-          router.push("/partner/otp-verification");
-        } else {
-          router.push("/admin/otp-verification");
-        }
+        router.push("/admin/otp-verification");
       } else {
         setError(result.message);
         toast.error(result.message || "Login failed. Please try again.");

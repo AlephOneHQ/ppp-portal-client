@@ -149,18 +149,12 @@ export function PartnerRegisterForm({ className, ...props }: React.ComponentProp
             })
 
             if (result.success) {
-                // Store user ID for potential future use
-                sessionStorage.setItem('otp_user_id', result.user_id ?? "")
-                sessionStorage.setItem('login_email', formData.email)
-                sessionStorage.setItem('is_new_partner', 'true')
-                // Authenticator-app setup data (QR code) for the next screen
-                sessionStorage.setItem('mfa_otpauth_uri', result.otpauth_uri ?? "")
-                sessionStorage.setItem('mfa_secret', result.totp_secret ?? "")
+                // Partners use email + password only: go straight to setting a password
+                sessionStorage.setItem('setup_token', result.setup_token ?? "")
+                sessionStorage.setItem('partner_email', formData.email)
 
-                toast.success("Registration successful! Set up your authenticator app to continue.")
-
-                // Redirect to authenticator setup page
-                router.push("/partner/otp-verification")
+                toast.success("Registration successful! Please set your password.")
+                router.push("/partner/set-password")
             } else {
                 const errors = result.fieldErrors ?? {}
                 const lines = describeFieldErrors(errors)

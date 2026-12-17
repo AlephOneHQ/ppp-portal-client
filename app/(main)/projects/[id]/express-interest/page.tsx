@@ -1411,7 +1411,6 @@ export default function ExpressInterestPage({
               <AlertDialogTitle>Confirm Submission</AlertDialogTitle>
               <AlertDialogDescription>
                 Are you sure you want to submit your Expression of Interest? 
-                {!isResubmission && " You will be required to pay a processing fee to complete your submission."}
                 
                 {isResubmission && (
                   <span className="block mt-2 text-amber-600 font-medium">
@@ -1464,7 +1463,6 @@ export default function ExpressInterestPage({
                 {isResubmission
                   ? "Your previous submission was rejected. Please update your information and resubmit for review."
                   : "Fill out this form to indicate your interest in this project. Ensure all information is accurate before submitting."}
-                {!isResubmission && " You'll be required to pay a processing fee to register your submission."}
               </p>
               {isResubmission && (
                 <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-md">
@@ -1689,13 +1687,13 @@ export default function ExpressInterestPage({
                 {/* Bank Statements */}
                 <div className="space-y-3">
                   <Label className="text-sm text-muted-foreground">Bank statement (Optional)</Label>
-                  <UploadField key={`bankStmt`} id={`bankStmt`} label={`Statement`} />
+                  <UploadField key="bankStmt1" id="bankStmt1" label="Statement" />
                 </div>
 
                 {/* Proof of Funds */}
                 <div className="space-y-3 mt-4">
                   <Label className="text-sm text-muted-foreground">Proof of funds (Optional)</Label>
-                  <UploadField key={`proofFunds`} id={`proofFunds`} label={`Proof`} />
+                  <UploadField key="proofFunds1" id="proofFunds1" label="Proof" />
                 </div>
               </div>
 
@@ -1707,9 +1705,8 @@ export default function ExpressInterestPage({
                     Upload signed reference letters from previous clients that verify your performance or experience.
                   </p>
                 </div>
-                {[1, 2].map((num) => (
-                  <UploadField key={`clientRef${num}`} id={`clientRef${num}`} label={`Reference Letter ${num}`} />
-                ))}
+                {/* One reference letter: the EOI stores a single client_reference_url */}
+                <UploadField key="clientRef1" id="clientRef1" label="Reference Letter" />
               </div>
 
               {/* Consortium Toggle */}

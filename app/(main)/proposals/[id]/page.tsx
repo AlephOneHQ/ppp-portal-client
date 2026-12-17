@@ -1,11 +1,12 @@
 "use client"
 
 import { use, useState, useEffect } from "react"
+import { DocumentActions } from "@/components/shared/document-actions";
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ChevronRight, MoreVertical, Loader2, FileText, Download } from "lucide-react"
+import { ChevronRight, MoreVertical, Loader2, FileText } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { getCurrentUser } from "@/lib/user"
 import {
@@ -508,16 +509,7 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
                   <p className="text-sm font-medium text-[#C13C3D] underline">Supporting Document</p>
                 </div>
               </div>
-              <Button
-                size="icon"
-                variant="outline"
-                className="h-9 w-9 bg-[#EED8D8] border-[#C13C3D] text-[#C13C3D] hover:bg-[#F7E1E1]"
-                asChild
-              >
-                <a href={proposal.document_url} download target="_blank" rel="noopener noreferrer">
-                  <Download className="h-4 w-4" />
-                </a>
-              </Button>
+              <DocumentActions url={proposal.document_url} />
             </div>
           </section>
         )}

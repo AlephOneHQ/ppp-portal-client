@@ -1,11 +1,12 @@
 "use client"
 
 import { use, useState, useEffect } from "react"
+import { DocumentActions } from "@/components/shared/document-actions";
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ChevronRight, Download, ExternalLink, FileText, Loader2, CreditCard, AlertCircle } from "lucide-react"
+import { ChevronRight, ExternalLink, FileText, Loader2, CreditCard, AlertCircle } from "lucide-react"
 import { getCurrentUser } from "@/lib/user"
 import { eoiAPI } from "@/lib/api/projects"
 import type { EOI } from "@/lib/api/projects"
@@ -534,16 +535,7 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
                   <p className="text-xs text-muted-foreground">Submitted on company letterhead</p>
                 </div>
               </div>
-              <Button
-                size="icon"
-                variant="outline"
-                className="h-9 w-9 bg-[#EED8D8] border-[#C13C3D] text-[#C13C3D] hover:bg-[#F7E1E1]"
-                asChild
-              >
-                <a href={eoi.interest_letter_url} download target="_blank" rel="noopener noreferrer">
-                  <Download className="h-4 w-4" />
-                </a>
-              </Button>
+              <DocumentActions url={eoi.interest_letter_url} />
             </div>
           </section>
         )}
@@ -622,16 +614,7 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
                       <p className="text-sm font-medium text-[#C13C3D] underline">Portfolio Document</p>
                     </div>
                   </div>
-                  <Button
-                    size="icon"
-                    variant="outline"
-                    className="h-9 w-9 bg-[#EED8D8] border-[#C13C3D] text-[#C13C3D] hover:bg-[#F7E1E1]"
-                    asChild
-                  >
-                    <a href={eoi.portfolio_file_url} download target="_blank" rel="noopener noreferrer">
-                      <Download className="h-4 w-4" />
-                    </a>
-                  </Button>
+                  <DocumentActions url={eoi.portfolio_file_url} />
                 </div>
               )}
             </div>
@@ -651,16 +634,7 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
                   <p className="text-xs text-muted-foreground">Verified client reference documentation</p>
                 </div>
               </div>
-              <Button
-                size="icon"
-                variant="outline"
-                className="h-9 w-9 bg-[#EED8D8] border-[#C13C3D] text-[#C13C3D] hover:bg-[#F7E1E1]"
-                asChild
-              >
-                <a href={eoi.client_reference_url} download target="_blank" rel="noopener noreferrer">
-                  <Download className="h-4 w-4" />
-                </a>
-              </Button>
+              <DocumentActions url={eoi.client_reference_url} />
             </div>
           </section>
         )}
@@ -718,16 +692,7 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
                     <p className="text-xs text-muted-foreground">Signed consortium partnership agreement</p>
                   </div>
                 </div>
-                <Button
-                  size="icon"
-                  variant="outline"
-                  className="h-9 w-9 bg-[#EED8D8] border-[#C13C3D] text-[#C13C3D] hover:bg-[#F7E1E1]"
-                  asChild
-                >
-                  <a href={eoi.consortium_agreement_url} download target="_blank" rel="noopener noreferrer">
-                    <Download className="h-4 w-4" />
-                  </a>
-                </Button>
+                <DocumentActions url={eoi.consortium_agreement_url} />
               </div>
             )}
           </section>
@@ -750,16 +715,7 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
                         <p className="text-sm text-[#C13C3D] underline">Bank Statement (12 months)</p>
                       </div>
                     </div>
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      className="h-9 w-9 bg-[#EED8D8] border-[#C13C3D] text-[#C13C3D] hover:bg-[#F7E1E1]"
-                      asChild
-                    >
-                      <a href={eoi.bank_statement_url} download target="_blank" rel="noopener noreferrer">
-                        <Download className="h-4 w-4" />
-                      </a>
-                    </Button>
+                    <DocumentActions url={eoi.bank_statement_url} />
                   </div>
                 </div>
               )}
@@ -776,16 +732,7 @@ export default function EOIDetailPage({ params }: { params: Promise<{ id: string
                         <p className="text-xs text-muted-foreground">Financial capacity verification</p>
                       </div>
                     </div>
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      className="h-9 w-9 bg-[#EED8D8] border-[#C13C3D] text-[#C13C3D] hover:bg-[#F7E1E1]"
-                      asChild
-                    >
-                      <a href={eoi.proof_of_funds_url} download target="_blank" rel="noopener noreferrer">
-                        <Download className="h-4 w-4" />
-                      </a>
-                    </Button>
+                    <DocumentActions url={eoi.proof_of_funds_url} />
                   </div>
                 </div>
               )}

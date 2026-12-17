@@ -24,18 +24,24 @@ const ForgotPasswordForm = ({isPartner = false, ...props }: ForgotPasswordFormPr
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setMessage("");
+    setIsSuccess(false);
 
     try {
       const result = await authAPI.passwordResetRequest(email);
       
       if (result.success) {
-        toast.success("Open your authenticator app to get your code.");
-        setMessage("Continue with the 6-digit code from your authenticator app.");
+        const next = isPartner
+          ? "If an account exists for this email, we've sent it a 6-digit code."
+          : "Continue with the 6-digit code from your authenticator app.";
+        toast.success(next);
+        setMessage(next);
+        setIsSuccess(true);
         // Redirect to reset password page with email
         setTimeout(() => {
           if (isPartner) {
@@ -62,7 +68,10 @@ const ForgotPasswordForm = ({isPartner = false, ...props }: ForgotPasswordFormPr
           Forgot your password?
         </CardTitle>
         <CardDescription className="mx-auto text-[#444444] leading-[1.4] w-full max-w-sm">
-          Enter the email address associated with your account. You&apos;ll confirm it&apos;s you with the 6-digit code from your authenticator app.
+          Enter the email address associated with your account.{" "}
+          {isPartner
+            ? "We'll email you a 6-digit code to confirm it's you."
+            : "You'll confirm it's you with the 6-digit code from your authenticator app."}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -83,7 +92,7 @@ const ForgotPasswordForm = ({isPartner = false, ...props }: ForgotPasswordFormPr
             
             {message && (
               <div className={`text-sm p-3 rounded ${
-                message.includes("authenticator app") 
+                isSuccess 
                   ? "bg-green-100 text-green-800" 
                   : "bg-red-100 text-red-800"
               }`}>

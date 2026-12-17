@@ -70,6 +70,19 @@ export function ResetPasswordForm({
         }
     };
 
+    const handleResendCode = async () => {
+        setLoading(true);
+        try {
+            const result = await authAPI.passwordResetRequest(email);
+            setMessage(result.success ? "A new code has been sent to your email." : (result.message || "Failed to resend code"));
+        } catch (error) {
+            setMessage("Failed to resend code");
+            console.error("Resend code error:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const handleSetPassword = async (e: React.FormEvent) => {
         e.preventDefault();
         
@@ -127,13 +140,28 @@ export function ResetPasswordForm({
                 <CardHeader className="text-center">
                     <CardTitle className="leading-[1.2] text-3xl">Password reset</CardTitle>
                     <CardDescription className="mx-auto text-[#444444] leading-[1.4] w-full max-w-sm">
-                        {!resetToken 
-                            ? "Enter the 6-digit code from your authenticator app."
-                            : "Create a new password to complete the reset"
+                        {resetToken
+                            ? "Create a new password to complete the reset"
+                            : isPartner
+                                ? "Enter the 6-digit code we emailed you."
+                                : "Enter the 6-digit code from your authenticator app."
                         }
-                        {!resetToken && (
+                        {!resetToken && isPartner && (
                             <>
-                                {" "}No authenticator app set up, or lost your phone? Contact an administrator.
+                                {" "}Didn&apos;t receive a code?{" "}
+                                <button
+                                    type="button"
+                                    onClick={handleResendCode}
+                                    disabled={loading}
+                                    className="text-sm text-[#C13C3D] underline disabled:opacity-50"
+                                >
+                                    Request another
+                                </button>
+                            </>
+                        )}
+                        {!resetToken && !isPartner && (
+                            <>
+                                {" "}No authenticator app set up, or lost your phone? Contact another administrator.
                             </>
                         )}
                     </CardDescription>
@@ -143,7 +171,7 @@ export function ResetPasswordForm({
                         <FieldGroup>
                             {!resetToken ? (
                                 <Field>
-                                    <FieldLabel htmlFor="code">Authenticator code</FieldLabel>
+                                    <FieldLabel htmlFor="code">{isPartner ? "Verification code" : "Authenticator code"}</FieldLabel>
                                     <Input
                                         id="code"
                                         name="code"

@@ -21,8 +21,12 @@ export interface LoginResponse {
   success: boolean;
   user_id?: string;
   message?: string;
-  // Authenticator-app (TOTP) 2FA: present on first login, before an app is linked
+  // Admins: true -> verify an authenticator code next. Partners: false -> already logged in.
+  mfa_required?: boolean;
+  // Authenticator-app (TOTP) 2FA: present on first admin login, before an app is linked
   mfa_setup_required?: boolean;
+  // Partner sign-up: token for the set-password step
+  setup_token?: string;
   totp_secret?: string;
   otpauth_uri?: string;
   // Per-field validation errors from the API (e.g. { cac_number: ["..."] })

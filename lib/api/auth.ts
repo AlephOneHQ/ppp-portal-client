@@ -68,6 +68,28 @@ const extractFieldErrors = (error: unknown): Record<string, string[]> => {
   return result
 }
 
+// Save tokens + user cookies after a successful login
+const storeSession = (data: {
+  access_token: string
+  refresh_token: string
+  user_id: string
+  email: string
+  full_name?: string | null
+  name?: string | null
+  role: string
+}): User => {
+  Cookies.set("access_token", data.access_token)
+  Cookies.set("refresh_token", data.refresh_token)
+  const userData: User = {
+    id: data.user_id,
+    email: data.email,
+    name: data.full_name || data.name || data.email.split("@")[0],
+    role: data.role,
+  }
+  Cookies.set("user", JSON.stringify(userData))
+  return userData
+}
+
 export const authAPI = {
   // Admin login (password step; then authenticator-app code)
   adminLogin: async (email: string, password: string): Promise<LoginResponse> => {
@@ -81,6 +103,7 @@ export const authAPI = {
         success: true,
         user_id: response.data.user_id,
         message: response.data.message,
+        mfa_required: true,
         mfa_setup_required: response.data.mfa_setup_required ?? false,
         totp_secret: response.data.totp_secret,
         otpauth_uri: response.data.otpauth_uri,
@@ -102,13 +125,16 @@ export const authAPI = {
         password,
       })
 
+      // Partners sign in with email + password only: tokens come back directly
+      if (response.data.access_token) {
+        storeSession(response.data)
+      }
+
       return {
         success: true,
         user_id: response.data.user_id,
         message: response.data.message,
-        mfa_setup_required: response.data.mfa_setup_required ?? false,
-        totp_secret: response.data.totp_secret,
-        otpauth_uri: response.data.otpauth_uri,
+        mfa_required: !response.data.access_token,
       }
     } catch (error: unknown) {
       const { message } = handleApiError(error)
@@ -129,17 +155,7 @@ export const authAPI = {
       })
 
       if (response.data.access_token) {
-        Cookies.set("access_token", response.data.access_token)
-        Cookies.set("refresh_token", response.data.refresh_token)
-
-        const userData: User = {
-          id: response.data.user_id,
-          email: response.data.email,
-          name: response.data.name || response.data.email.split("@")[0],
-          role: response.data.role,
-        }
-
-        Cookies.set("user", JSON.stringify(userData))
+        const userData = storeSession(response.data)
 
         return {
           success: true,
@@ -190,6 +206,11 @@ export const authAPI = {
   partnerSetPassword: async (passwordData: PasswordData): Promise<LoginResponse> => {
     try {
       const response = await api.post("/auth/partner/set-password/", passwordData)
+
+      // The backend logs the partner in straight away: keep the session
+      if (response.data.access_token) {
+        storeSession(response.data)
+      }
 
       return {
         success: true,
@@ -333,9 +354,7 @@ export const authAPI = {
         success: true,
         user_id: response.data.user_id,
         message: response.data.message,
-        mfa_setup_required: response.data.mfa_setup_required ?? false,
-        totp_secret: response.data.totp_secret,
-        otpauth_uri: response.data.otpauth_uri,
+        setup_token: response.data.setup_token,
       }
     } catch (error: unknown) {
       const { message } = handleApiError(error)
