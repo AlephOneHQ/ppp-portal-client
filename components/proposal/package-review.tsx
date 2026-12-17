@@ -12,6 +12,7 @@ import {
   type ProposalPackage,
 } from "@/lib/api/proposal-package"
 import { SchemeMapPreview, SchemeReportSummary } from "@/components/proposal/scheme-preview"
+import { SchemeTableDownloads } from "@/components/proposal/scheme-tables"
 
 const PARTS: { part: "A" | "B" | "C"; title: string }[] = [
   { part: "A", title: "Part A: Proposal document" },
@@ -147,6 +148,7 @@ export function ProposalPackageReview({
                 {report ? (
                   <>
                     <SchemeReportSummary report={report} isCurrent={pkg.scheme_pack.is_current} />
+                    <SchemeTableDownloads proposalId={pkg.proposal_id} tables={pkg.scheme_pack.tables} />
                     {report.preview?.features?.length ? <SchemeMapPreview report={report} /> : null}
                   </>
                 ) : (

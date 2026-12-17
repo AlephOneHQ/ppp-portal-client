@@ -103,6 +103,8 @@ export interface ProposalPackage {
     checked_at: string | null
     accepted_at: string | null
     accepted_by: string | null
+    /** Row counts of the plot schedule / coordinates tables built from the digital map */
+    tables?: { plot_schedule?: number; plot_coordinates?: number }
   }
   missing: string[]
   requirements: {
@@ -161,7 +163,19 @@ export const proposalPackageAPI = {
   /** Admin: accept the Registry Scheme Pack (required before approving the proposal). */
   acceptSchemePack: (proposalId: string) =>
     call(() => api.post(`/projects/proposals/${proposalId}/package/accept-scheme/`)),
+
+  /** Plot schedule or boundary coordinates (CSV), generated from the digital map. */
+  downloadTable: async (proposalId: string, table: SchemeTable): Promise<{ blob: Blob; fileName: string }> => {
+    const res = await api.get(`/projects/proposals/${proposalId}/package/tables/${table}.csv`, {
+      responseType: "blob",
+    })
+    const disposition = String(res.headers["content-disposition"] || "")
+    const fileName = /filename="?([^";]+)"?/.exec(disposition)?.[1] || `${table}.csv`
+    return { blob: res.data as Blob, fileName }
+  },
 }
+
+export type SchemeTable = "plot-schedule" | "plot-coordinates"
 
 export const formatBytes = (bytes: number) => {
   if (!bytes) return "0 MB"

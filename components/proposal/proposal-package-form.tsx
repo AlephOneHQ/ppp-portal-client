@@ -33,9 +33,11 @@ import {
 } from "@/lib/api/proposal-package"
 import { SchemeMapPreview, SchemeReportSummary } from "@/components/proposal/scheme-preview"
 import { ProposalPackageReview } from "@/components/proposal/package-review"
+import { SchemeTableDownloads } from "@/components/proposal/scheme-tables"
 
 const TEMPLATE_BASE = "/templates/"
-const SCHEME_KINDS: DocumentKind[] = ["boundary_coordinates", "plot_schedule", "digital_map"]
+// The plot schedule and boundary coordinates are generated from the digital map.
+const SCHEME_KINDS: DocumentKind[] = ["digital_map"]
 
 const formatDate = (v?: string | null) =>
   v ? new Date(v).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""
@@ -569,7 +571,7 @@ export function ProposalPackageForm({ eoiId }: { eoiId: string }) {
       {/* Part C */}
       <Card
         title="Part C: Registry Scheme Pack"
-        subtitle="All four files are required. OYNTCDA loads every plot into the land registry when the PDA is signed."
+        subtitle="Three files are required: the approved layout plan (sealed PDF and DWG or DXF) and the digital map. OYNTCDA loads every plot into the land registry when the PDA is signed."
       >
         <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
           <Label htmlFor="crs" className="font-medium">Coordinate system of your files</Label>
@@ -593,28 +595,22 @@ export function ProposalPackageForm({ eoiId }: { eoiId: string }) {
               n: 1,
               title: "Approved layout plan, every plot numbered",
               hint: "PDF (sealed) and DWG or DXF. Up to 100 MB",
-              template: { href: `${TEMPLATE_BASE}layout-plan-rules.pdf`, label: "Download sample layout rules" },
+              templates: [
+                { href: `${TEMPLATE_BASE}layout-plan-rules.pdf`, label: "Layout rules" },
+                { href: `${TEMPLATE_BASE}sample-approved-layout.pdf`, label: "Sample layout plan (PDF)" },
+                { href: `${TEMPLATE_BASE}sample-approved-layout.dxf`, label: "Sample layout plan (DXF)" },
+              ],
               kinds: ["layout_plan_pdf", "layout_plan_cad"] as DocumentKind[],
             },
             {
               n: 2,
-              title: "Plot boundary coordinates",
-              hint: "CSV or XLSX in the portal template",
-              template: { href: `${TEMPLATE_BASE}plot-boundary-coordinates-template.csv`, label: "Download coordinates template" },
-              kinds: ["boundary_coordinates"] as DocumentKind[],
-            },
-            {
-              n: 3,
-              title: "Plot schedule, land use and area",
-              hint: "CSV or XLSX in the portal template",
-              template: { href: `${TEMPLATE_BASE}plot-schedule-template.csv`, label: "Download plot schedule template" },
-              kinds: ["plot_schedule"] as DocumentKind[],
-            },
-            {
-              n: 4,
               title: "Digital map file",
-              hint: "Shapefile (ZIP) or GeoJSON, with the precinct boundary",
-              template: { href: `${TEMPLATE_BASE}sample-digital-map.geojson`, label: "Download sample map file" },
+              hint:
+                "Shapefile (ZIP) or GeoJSON with the precinct boundary. Every plot needs plot_number and land_use " +
+                "(block_number and area_sqm if you have them). The plot schedule and coordinates are taken from this file.",
+              templates: [
+                { href: `${TEMPLATE_BASE}sample-digital-map.geojson`, label: "Sample digital map (GeoJSON)" },
+              ],
               kinds: ["digital_map"] as DocumentKind[],
             },
           ].map((item) => (
@@ -624,9 +620,13 @@ export function ProposalPackageForm({ eoiId }: { eoiId: string }) {
                   {item.n}. {item.title} <span className="text-red-600">*</span>
                 </p>
                 <p className="text-xs text-muted-foreground">{item.hint}</p>
-                <a href={item.template.href} download className="mt-1 inline-block text-xs underline">
-                  {item.template.label}
-                </a>
+                <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                  {item.templates.map((t) => (
+                    <a key={t.href} href={t.href} download className="text-xs underline">
+                      {t.label}
+                    </a>
+                  ))}
+                </div>
               </div>
               <div className="space-y-2">
                 {item.kinds.map((kind) => (
@@ -657,8 +657,8 @@ export function ProposalPackageForm({ eoiId }: { eoiId: string }) {
               <h3 className="text-sm font-semibold">Map preview and checks</h3>
               <p className="text-xs text-muted-foreground">
                 Your digital map is shown on the map exactly as OYNTCDA will load it into the Land Registry. We check
-                each plot&apos;s shape, overlaps, the precinct boundary and its location, and that every plot appears
-                in the coordinates, plot schedule and digital map. Fix anything marked in red before you submit.
+                each plot&apos;s shape, overlaps, land use, the precinct boundary and its location. Fix anything marked
+                in red before you submit.
               </p>
             </div>
             <Button
@@ -674,7 +674,7 @@ export function ProposalPackageForm({ eoiId }: { eoiId: string }) {
           {checking && !report && <p className="text-sm text-muted-foreground">Checking your files…</p>}
           {!docOf("digital_map") && (
             <p className="text-sm text-muted-foreground">
-              Upload the digital map file (item 4) to see your scheme on the map. You can do this before the other files.
+              Upload the digital map file (item 2) to see your scheme on the map. You can do this before the other files.
             </p>
           )}
           {report && suggestedCrs && !disabled && (
@@ -691,6 +691,9 @@ export function ProposalPackageForm({ eoiId }: { eoiId: string }) {
           {report && (
             <>
               <SchemeReportSummary report={report} isCurrent={pkg.scheme_pack.is_current} />
+              {pkg.scheme_pack.is_current && (
+                <SchemeTableDownloads proposalId={pkg.proposal_id} tables={pkg.scheme_pack.tables} />
+              )}
               {report.preview?.features?.length ? <SchemeMapPreview report={report} /> : null}
             </>
           )}
